@@ -60,3 +60,13 @@ def test_misclassified_artifacts_exist():
     items = json.loads((ROOT / "artifacts" / "misclassified.json").read_text(encoding="utf-8"))
     assert len(items) == 12
     assert all(x["true"] != x["pred"] for x in items)
+
+
+def test_low_confidence_guard_flags_blank_canvas():
+    """新增保护：空白画布不应被当成可信预测。"""
+    buf = io.BytesIO()
+    Image.new("L", (28, 28), 0).save(buf, format="PNG")
+    payload = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    out = backend.predict(backend.PredictReq(image=payload))
+    assert out["low_confidence"] is True
+    assert out["confidence"] < 0.90

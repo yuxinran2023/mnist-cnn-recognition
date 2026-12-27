@@ -170,6 +170,9 @@
       $('#kLat').innerHTML = data.latency_ms + '<small> ms</small>';
       $('#probs').innerHTML = data.probabilities.map((p, i) =>
         `<div class="prob-row"><span>${i}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span>${(p * 100).toFixed(1)}%</span></div>`).join('');
+      if (data.low_confidence) {
+        $('#note').innerHTML = '<b style="color:var(--orange)">低置信度提示：</b>画布可能是空白或笔迹与训练分布差异较大，建议重画后再识别。';
+      }
       window.__lastPrediction = data;
     } catch (e) {
       $('#note').textContent = '识别失败：' + e.message;
