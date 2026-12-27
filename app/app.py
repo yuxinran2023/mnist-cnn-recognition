@@ -165,10 +165,16 @@ def predict(req: PredictReq) -> dict:
         probs = torch.softmax(logits, dim=1)[0].numpy()
     latency = (time.perf_counter() - t0) * 1000
     digit = int(probs.argmax())
+    top2 = sorted(probs)[-2] if len(probs) > 1 else 0.0
+    confidence = float(probs[digit])
+    # 置信度保护：空白画布或过细笔迹会让模型给出低置信度预测，前端需要提示复核
+    low_confidence = confidence < 0.90 or (confidence - float(top2)) < 0.05
     return {
         "prediction": digit,
-        "confidence": round(float(probs[digit]), 4),
+        "confidence": round(confidence, 4),
         "probabilities": [round(float(v), 4) for v in probs],
+        "low_confidence": bool(low_confidence),
+        "top2_gap": round(confidence - float(top2), 4),
         "latency_ms": round(latency, 2),
     }
 
