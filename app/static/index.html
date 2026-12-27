@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>手写数字识别与误判分析系统</title>
+<style>
+  :root { --bg:#07101f; --panel:#0e1c33; --line:rgba(90,160,255,.22); --cyan:#35e0ff;
+          --text:#dceaff; --dim:#7f96b8; --green:#2fd48b; --orange:#fa8c16; --red:#ff5c7a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft YaHei",system-ui,sans-serif; color:var(--text); min-height:100vh;
+         background:radial-gradient(1000px 500px at 10% -10%,rgba(30,90,180,.35),transparent 60%),
+                    linear-gradient(180deg,#07101f,#050a14); }
+  .wrap { max-width:1460px; margin:0 auto; padding:0 22px 28px; }
+  header { display:flex; align-items:center; gap:14px; height:72px; margin:0 -22px 18px; padding:0 24px;
+           border-bottom:1px solid rgba(90,160,255,.35);
+           background:linear-gradient(180deg,rgba(10,24,44,.96),rgba(7,16,31,.75)); }
+  .logo { width:42px; height:42px; border-radius:11px; display:grid; place-items:center; color:#04121f;
+          font-weight:800; font-size:20px; background:linear-gradient(135deg,var(--cyan),#3ba7ff); }
+  header h1 { font-size:19px; letter-spacing:.5px; }
+  header p { font-size:11px; color:var(--dim); margin-top:3px; }
+  .status { margin-left:auto; font-size:12px; color:var(--dim); display:flex; gap:12px; align-items:center; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:14px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:13px 16px; background:var(--panel); }
+  .card span { color:var(--dim); font-size:12px; }
+  .card b { display:block; margin-top:6px; font-size:25px; font-variant-numeric:tabular-nums; }
+  .card b small { font-size:12px; color:var(--dim); font-weight:400; }
+  .grid { display:grid; grid-template-columns:1.12fr 1fr; gap:14px; }
+  .panel { border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+  .panel h2 { font-size:13px; font-weight:600; padding:11px 15px; border-bottom:1px solid rgba(90,160,255,.12); }
+  .panel h2::before { content:""; display:inline-block; width:3px; height:12px; background:var(--cyan);
+                       margin-right:8px; vertical-align:-1px; border-radius:2px; box-shadow:0 0 8px var(--cyan); }
+  .body { padding:14px 15px; }
+  .draw-area { display:flex; gap:18px; align-items:flex-start; }
+  canvas { background:#000; border:1px solid rgba(90,160,255,.45); border-radius:10px; cursor:crosshair;
+           box-shadow:0 0 24px rgba(53,224,255,.12) inset; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; width:280px; }
+  button { padding:8px 13px; border-radius:8px; cursor:pointer; font-family:inherit; font-size:12px;
+           color:var(--text); background:rgba(40,80,140,.55); border:1px solid rgba(90,160,255,.4); }
+  button.primary { color:#04121f; font-weight:700; border:none; background:linear-gradient(135deg,var(--cyan),#3ba7ff); }
+  button:hover { filter:brightness(1.12); }
+  .result { flex:1; min-width:180px; }
+  .big { display:flex; align-items:baseline; gap:10px; }
+  .big b { font-size:70px; line-height:1; color:var(--cyan); font-variant-numeric:tabular-nums; }
+  .big small { color:var(--dim); font-size:12px; }
+  .prob { margin-top:10px; display:flex; flex-direction:column; gap:5px; }
+  .prob-row { display:grid; grid-template-columns:18px 1fr 44px; gap:8px; align-items:center; font-size:11px; color:var(--dim); }
+  .bar { height:8px; background:rgba(90,160,255,.12); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#3ba7ff,var(--cyan)); border-radius:4px; transition:width .35s; }
+  .note { margin-top:10px; font-size:11px; color:var(--dim); line-height:1.7; }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .metrics img { width:100%; border-radius:8px; background:#fff; }
+  .metric-line { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed rgba(90,160,255,.15); font-size:12px; }
+  .metric-line b { color:var(--cyan); }
+  .gallery { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:14px 15px; }
+  .mis { background:#091427; border:1px solid rgba(90,160,255,.16); border-radius:8px; padding:7px; text-align:center; }
+  .mis img { width:100%; border-radius:5px; background:#000; image-rendering:pixelated; }
+  .mis span { display:block; font-size:10px; color:var(--dim); margin-top:4px; }
+  .mis b { color:var(--red); }
+  footer { color:var(--dim); font-size:11px; margin-top:14px; line-height:1.8; }
+  .badge { display:inline-block; padding:2px 7px; border-radius:12px; background:rgba(47,212,139,.15); color:var(--green); font-size:11px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">8</div>
+    <div>
+      <h1>手写数字识别与误判分析系统</h1>
+      <p>MNIST 真实数据 · PyTorch CNN · FastAPI 推理 · 可复核测试集</p>
+    </div>
+    <div class="status"><span class="dot"></span><span id="apiStatus">服务连接中…</span></div>
+  </header>
+
+  <div class="kpis">
+    <div class="card"><span>测试集准确率</span><b id="kAcc">--</b></div>
+    <div class="card"><span>宏平均 F1</span><b id="kF1">--</b></div>
+    <div class="card"><span>测试样本</span><b id="kTest">10,000</b></div>
+    <div class="card"><span>错误样本</span><b id="kWrong">--</b></div>
+    <div class="card"><span>单张推理</span><b id="kLat">--<small> ms</small></b></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>在线识别（手写 / 样例）</h2>
+      <div class="body draw-area">
+        <div>
+          <canvas id="canvas" width="280" height="280"></canvas>
+          <div class="controls">
+            <button id="btnClear">清空</button>
+            <button id="btnSample">载入样例</button>
+            <button id="btnPredict" class="primary">识别</button>
+          </div>
+        </div>
+        <div class="result">
+          <div class="big"><b id="digit">-</b><small id="conf">等待输入</small></div>
+          <div class="prob" id="probs"></div>
+          <div class="note" id="note">在左侧黑底画布上写 0–9，或点击“载入样例”从 MNIST 测试集取一张真实图片。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>模型评估</h2>
+      <div class="body">
+        <div class="metrics">
+          <img src="/artifacts/confusion_matrix.png" alt="混淆矩阵" />
+          <img src="/artifacts/training_curve.png" alt="训练曲线" />
+        </div>
+        <div style="margin-top:12px" id="metricLines"></div>
+        <div class="note">准确率与 F1 直接读取训练产物 `artifacts/metrics.json`；混淆矩阵由 10,000 张测试集逐张预测后统计。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h2>误判样本（测试集中真实标签与模型预测不一致）</h2>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <footer>
+    数据：MNIST（60,000 训练 / 10,000 测试，28×28 灰度） · 模型：2 卷积块 + 2 全连接 ·
+    推理：POST /api/predict · 本页无前端模拟数据，所有数值来自后端 real-time 推理与 artifacts 文件。
+  </footer>
+</div>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const canvas = $('#canvas'), ctx = canvas.getContext('2d');
+  let drawing = false, last = null, currentSample = null;
+
+  function clear() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 280, 280);
+    $('#digit').textContent = '-'; $('#conf').textContent = '等待输入';
+    $('#probs').innerHTML = ''; $('#note').textContent = '在左侧黑底画布上写 0–9，或点击“载入样例”从 MNIST 测试集取一张真实图片。';
+  }
+
+  function drawSample(img) {
+    clear();
+    const off = document.createElement('canvas'); off.width = 280; off.height = 280;
+    const c2 = off.getContext('2d');
+    c2.fillStyle = '#000'; c2.fillRect(0, 0, 280, 280);
+    c2.imageSmoothingEnabled = false; c2.drawImage(img, 0, 0, 280, 280);
+    ctx.drawImage(off, 0, 0);
+  }
+
+  async function loadSample(index = Math.floor(Math.random() * 10000)) {
+    const r = await fetch('/api/sample?index=' + index);
+    const data = await r.json();
+    currentSample = data;
+    const img = new Image();
+    img.onload = () => { drawSample(img); predict(); };
+    img.src = data.image;
+    $('#note').textContent = `MNIST 测试集第 ${data.index} 张（真实标签 ${data.label}）`;
+  }
+
+  async function predict() {
+    const dataUrl = canvas.toDataURL('image/png');
+    try {
+      const r = await fetch('/api/predict', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl })
+      });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+      const data = await r.json();
+      $('#digit').textContent = data.prediction;
+      $('#conf').textContent = `置信度 ${(data.confidence * 100).toFixed(1)}% · 推理 ${data.latency_ms} ms`;
+      $('#kLat').innerHTML = data.latency_ms + '<small> ms</small>';
+      $('#probs').innerHTML = data.probabilities.map((p, i) =>
+        `<div class="prob-row"><span>${i}</span><div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span>${(p * 100).toFixed(1)}%</span></div>`).join('');
+      window.__lastPrediction = data;
+    } catch (e) {
+      $('#note').textContent = '识别失败：' + e.message;
+    }
+  }
+
+  async function boot() {
+    clear();
+    const m = await (await fetch('/api/metrics')).json();
+    $('#kAcc').textContent = (m.test_accuracy * 100).toFixed(2) + '%';
+    $('#kF1').textContent = (m.macro_f1 * 100).toFixed(2) + '%';
+    $('#kWrong').textContent = m.wrong;
+    $('#kTest').textContent = m.test_samples.toLocaleString();
+    $('#apiStatus').textContent = `服务在线 · ${m.train_seconds}s 训练完成`;
+    $('#metricLines').innerHTML = `
+      <div class="metric-line"><span>正确 / 错误</span><b>${m.correct} / ${m.wrong}</b></div>
+      <div class="metric-line"><span>训练轮次</span><b>${m.epochs}</b></div>
+      <div class="metric-line"><span>Batch / 学习率</span><b>${m.batch_size} / ${m.lr}</b></div>`;
+
+    const mis = await (await fetch('/api/misclassified')).json();
+    $('#gallery').innerHTML = mis.map(x => `
+      <div class="mis"><img src="${x.image}" />
+        <span>真实 <b>${x.true}</b> → 预测 ${x.pred}</span><span>置信度 ${(x.confidence * 100).toFixed(1)}%</span>
+      </div>`).join('');
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('auto') === '1') {
+      const idx = Number(params.get('index') || 0);
+      await loadSample(idx);
+    }
+
+    $('#btnClear').onclick = clear;
+    $('#btnSample').onclick = () => loadSample();
+    $('#btnPredict').onclick = predict;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    drawing = true; const r = canvas.getBoundingClientRect();
+    last = { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+    ctx.beginPath(); ctx.arc(last.x, last.y, 9, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * canvas.width / r.width, y = (e.clientY - r.top) * canvas.height / r.height;
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(x, y);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.stroke();
+    last = { x, y };
+  });
+  canvas.addEventListener('pointerup', () => { drawing = false; });
+  canvas.addEventListener('pointerleave', () => { drawing = false; });
+
+  window.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>

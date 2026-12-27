@@ -1,0 +1,33 @@
+{
+  "dataset": "MNIST",
+  "train_samples": 60000,
+  "test_samples": 10000,
+  "test_accuracy": 0.9876,
+  "macro_f1": 0.9875,
+  "correct": 9876,
+  "wrong": 124,
+  "epochs": 3,
+  "batch_size": 128,
+  "lr": 0.001,
+  "train_seconds": 39.4,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.2369,
+      "train_acc": 0.9292,
+      "test_acc": 0.9804
+    },
+    {
+      "epoch": 2,
+      "loss": 0.0784,
+      "train_acc": 0.9765,
+      "test_acc": 0.9872
+    },
+    {
+      "epoch": 3,
+      "loss": 0.0585,
+      "train_acc": 0.9829,
+      "test_acc": 0.9876
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.edgeprofile/
+.edgeprofile2/
+data/mnist.npz
+screenshots/_dsh_test.png
+.env
