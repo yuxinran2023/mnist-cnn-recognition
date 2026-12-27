@@ -1,25 +1,25 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
-title MNIST CNN æ‰‹å†™æ•°å­—è¯†åˆ«ç³»ç»Ÿ
+title MNIST CNN ÊÖĞ´Êı×ÖÊ¶±ğÏµÍ³
 
 where python >nul 2>nul
 if errorlevel 1 (
-  echo [é”™è¯¯] æœªæ£€æµ‹åˆ° Pythonï¼Œè¯·å®‰è£… Python 3.10-3.12 å¹¶å‹¾é€‰ Add to PATH
+  echo [´íÎó] Î´¼ì²âµ½ Python£¬Çë°²×° Python 3.10-3.12 ²¢¹´Ñ¡ Add to PATH
   pause & exit /b 1
 )
 
-echo [1/4] å®‰è£…ä¾èµ–...
+echo [1/4] °²×°ÒÀÀµ...
 python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 if errorlevel 1 python -m pip install -r requirements.txt
 
-echo [2/4] ä¸‹è½½ MNISTï¼ˆå·²å­˜åœ¨åˆ™è·³è¿‡ï¼‰...
+echo [2/4] ÏÂÔØ MNIST£¨ÒÑ´æÔÚÔòÌø¹ı£©...
 if not exist data\mnist.npz python data\download_data.py
 
-echo [3/4] è®­ç»ƒæ¨¡å‹ï¼ˆå·²å­˜åœ¨åˆ™è·³è¿‡ï¼‰...
+echo [3/4] ÑµÁ·Ä£ĞÍ£¨ÒÑ´æÔÚÔòÌø¹ı£©...
 if not exist artifacts\mnist_cnn.pth python src\train.py --epochs 3
 
-echo [4/4] å¯åŠ¨æœåŠ¡ http://127.0.0.1:8000 ...
+echo [4/4] Æô¶¯·şÎñ http://127.0.0.1:8000 ...
 start "" http://127.0.0.1:8000
 python -m uvicorn app.app:app --host 127.0.0.1 --port 8000
 pause

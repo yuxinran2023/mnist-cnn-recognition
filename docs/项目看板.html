@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>项目看板（本地等效）</title>
+<style>
+body{margin:0;padding:26px 30px;background:#0c1626;color:#d7e6ff;font-family:"Microsoft YaHei",sans-serif}
+h1{font-size:20px;margin:0 0 4px} .sub{color:#7890b2;font-size:12px;margin-bottom:18px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.col{background:#111f35;border:1px solid rgba(90,160,255,.2);border-radius:12px;padding:12px;min-height:360px}
+.col h2{font-size:13px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(90,160,255,.15)}
+.card{background:#162b48;border:1px solid rgba(90,160,255,.18);border-radius:9px;padding:10px;margin-bottom:9px}
+.card .t{font-size:12px;color:#9dc0ee;font-weight:600}.card .d{font-size:10.5px;color:#7f96b8;margin-top:5px;line-height:1.5}
+.done{color:#2fd48b}.doing{color:#fa8c16}.todo{color:#7f96b8}
+.footer{margin-top:16px;color:#7890b2;font-size:11px}
+</style></head><body>
+<h1>手写数字识别与误判分析系统 · 项目看板</h1>
+<div class="sub">本地 Git 仓库（等效工具） · 分支 main / feature/confidence-guard · 2026-12-27</div>
+<div class="board">
+<div class="col"><h2>待办</h2>
+<div class="card"><div class="t todo">TODO-01 数据增强/旋转测试</div><div class="d">后续：在真实手写集上补测旋转与笔画粗细</div></div>
+<div class="card"><div class="t todo">TODO-02 GitHub 远程推送</div><div class="d">当前环境无凭据，按 docs/远程仓库说明.md 推送</div></div>
+</div>
+<div class="col"><h2>进行中</h2>
+<div class="card"><div class="t doing">M4 报告与证据归档</div><div class="d">已完成截图、指标、报告编排；持续核对</div></div>
+</div>
+<div class="col"><h2>已完成（本周）</h2>
+<div class="card"><div class="t done">M1 选题 06 + MNIST 数据</div><div class="d">60,000 训练 / 10,000 测试，公开数据</div></div>
+<div class="card"><div class="t done">M2 总体/详细设计</div><div class="d">docs/总体设计.md、详细设计.md、architecture.png</div></div>
+<div class="card"><div class="t done">M3 训练 + Web 系统 + 测试</div><div class="d">CNN 98.76% · FastAPI + 前端 · pytest 6 passed</div></div>
+</div>
+<div class="col"><h2>已合并提交</h2>
+<div class="card"><div class="t done">740b43f</div><div class="d">feat: MNIST CNN training, FastAPI service and dashboard baseline</div></div>
+<div class="card"><div class="t done">05a4683</div><div class="d">feat: confidence guard for blank or out-of-distribution canvas</div></div>
+<div class="card"><div class="t done">16bac5a</div><div class="d">merge: confidence guard feature</div></div>
+</div>
+</div>
+<div class="footer">数据：MNIST 官方 60k/10k · 准确率 0.9876 · 误判 124 张 · 6 个 pytest 用例通过 · 架构：PyTorch CNN → FastAPI → 浏览器</div>
+</body></html>

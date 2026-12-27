@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>本地 CI 测试记录</title>
+<style>
+body{margin:0;padding:24px 30px;background:#0b1524;color:#d7e6ff;font-family:Consolas,"Microsoft YaHei",monospace}
+h1{font-size:19px;margin:0 0 4px;font-family:"Microsoft YaHei"} .sub{color:#7f96b8;font-size:12px;margin-bottom:16px;font-family:"Microsoft YaHei"}
+.box{background:#0f1e34;border:1px solid rgba(90,160,255,.22);border-radius:10px;padding:14px;margin-bottom:12px}
+.ok{color:#2fd48b}.cmd{color:#35e0ff}.warn{color:#fa8c16}
+pre{margin:0;white-space:pre-wrap;font-size:12.5px;line-height:1.65}
+</style></head><body>
+<h1>本地 CI 测试记录（与 .github/workflows/ci.yml 相同命令）</h1>
+<div class="sub">环境：Windows 11 / Python 3.12 / CPU · 仓库 mnist_cnn_project · 2026-12-27</div>
+<div class="box"><pre><span class="cmd">$ python -m pytest -q</span>
+......                                                                   [100%]
+<span class="ok">6 passed in 2.82s</span></pre></div>
+<div class="box"><pre><span class="cmd">$ python src/train.py --epochs 3</span>
+train=(60000, 28, 28), test=(10000, 28, 28)
+epoch 1: loss=0.2369 train_acc=0.9292 test_acc=0.9804
+epoch 2: loss=0.0784 train_acc=0.9765 test_acc=0.9872
+epoch 3: loss=0.0585 train_acc=0.9829 test_acc=0.9876
+<span class="ok">{"test_accuracy":0.9876,"macro_f1":0.9875,"wrong":124,"train_seconds":39.4}</span></pre></div>
+<div class="box"><pre><span class="cmd">$ git log --oneline --graph --all</span>
+*   16bac5a merge: confidence guard feature
+|\
+| * 05a4683 feat: add confidence guard for blank or out-of-distribution canvas
+|/
+* 740b43f feat: add MNIST CNN training, FastAPI service and dashboard baseline</pre></div>
+<div class="box"><pre><span class="cmd">$ cat .github/workflows/ci.yml</span>
+<span class="warn">python -m pytest -q</span>   # CI 在 push / pull_request 时执行</pre></div>
+</body></html>

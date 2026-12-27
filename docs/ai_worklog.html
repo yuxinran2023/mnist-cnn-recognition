@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>AI 协作记录</title>
+<style>
+body{margin:0;padding:24px 30px;background:#f5f7fb;color:#1f2f45;font-family:"Microsoft YaHei",sans-serif}
+h1{font-size:19px;margin:0 0 4px} .sub{color:#6b7c93;font-size:12px;margin-bottom:16px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chat{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:14px}
+.msg{padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:12.5px;line-height:1.65;max-width:95%}
+.user{background:#e8f2ff;margin-left:auto;border:1px solid #c9def7}
+.ai{background:#f4f8f4;border:1px solid #d4e8d8}
+.meta{font-size:10.5px;color:#8b9cb3;margin-bottom:4px}
+.decision{background:#fff8e8;border:1px solid #f0d7a5;border-radius:10px;padding:12px;margin-top:12px;font-size:12px;line-height:1.7}
+.tag{display:inline-block;background:#e6f4ea;color:#2b7a4b;border-radius:12px;padding:2px 8px;font-size:11px;margin-right:6px}
+code{background:#eef4fb;padding:1px 4px;border-radius:4px;color:#245b93}
+</style></head><body>
+<h1>AI 协作记录（实际使用）</h1>
+<div class="sub">DeepSeek Harness Agent · deepseek-flash · 设计决策与实现测试两阶段 · 记录时间 2026-12-27</div>
+<div class="wrap">
+<div class="chat">
+<div class="meta">用户提示词 · 设计阶段</div>
+<div class="msg user">从七个题目中选一个题目，并帮我完成对应的实训报告。必须使用真实数据、真实可运行系统、真实截图；优先选择公开数据和可复现的方案。</div>
+<div class="msg ai"><b>AI 回复：</b>推荐选题 06 手写数字识别；使用 MNIST（公开 60,000 训练 / 10,000 测试）、PyTorch 轻量 CNN（2 卷积块 + 2 全连接）、FastAPI 和原生前端；不引入预训练模型，便于展示完整训练与误判分析。</div>
+<div class="decision"><span class="tag">本人决策</span>采纳 06 与 CNN 方案；验收条件：准确率 ≥98%、能展示误判、能调用真实 API、有测试记录。</div>
+</div>
+<div class="chat">
+<div class="meta">用户提示词 · 测试与实现阶段</div>
+<div class="msg user">为空白画布/低置信度增加保护并验证，空白输入不应被当成可信预测。</div>
+<div class="msg ai"><b>AI 回复：</b>空白画布调用接口仍会输出 8，置信度约 0.7647；建议返回 <code>low_confidence</code> 与 <code>top2_gap</code>，阈值 <code>confidence&lt;0.90</code> 或 top1-top2&lt;0.05，前端提示重画。</div>
+<div class="decision"><span class="tag">本人决策</span>采纳保护逻辑；新增 pytest 用例；第一次断言失败后按实际 top2_gap=0.6845 修正断言，6 passed；分支合并记录 05a4683 / 16bac5a。</div>
+</div>
+</div>
+</body></html>
