@@ -7,3 +7,4 @@ __pycache__/
 data/mnist.npz
 screenshots/_dsh_test.png
 .env
+mnist_cnn_project.bundle
